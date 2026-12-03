@@ -4,10 +4,22 @@ import re
 import urllib.request
 from pathlib import Path
 
-with urllib.request.urlopen("https://pypi.org/pypi/holidays/json", timeout=30) as response:
-    data = json.load(response)
-version = data["info"]["version"]
-if not re.fullmatch(r"\d+(\.\d+)+", version) or all(f.get("yanked") for f in data["releases"][version]):
-    raise SystemExit("Latest release is not a stable, usable version")
-Path("requirements.txt").write_text(f"holidays=={version}\nBabel==2.18.0\npython-dateutil==2.9.0.post0\nsix==1.17.0\n")
-print(f"Resolved holidays {version}")
+
+def resolve(requirements):
+    with urllib.request.urlopen("https://pypi.org/pypi/holidays/json", timeout=30) as response:
+        data = json.load(response)
+    version = data["info"]["version"]
+    if not re.fullmatch(r"\d+(\.\d+)+", version) or all(f.get("yanked") for f in data["releases"][version]):
+        raise SystemExit("Latest release is not a stable, usable version")
+
+    current = requirements.read_bytes()
+    updated, count = re.subn(rb"^holidays==[^\s#]+", f"holidays=={version}".encode(), current, flags=re.MULTILINE)
+    if count != 1:
+        raise SystemExit("Expected exactly one holidays pin in requirements.txt")
+    if updated != current:
+        requirements.write_bytes(updated)
+    print(f"Resolved holidays {version}")
+
+
+if __name__ == "__main__":
+    resolve(Path("requirements.txt"))

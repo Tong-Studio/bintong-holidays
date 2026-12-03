@@ -123,7 +123,7 @@ def generate(target, year):
                 "subdivisions": {sub: next((name for name, value in base.subdivisions_aliases.items() if value == sub), sub) for sub in subdivisions},
                 "path": path, "sha256": sha}
     source = {"holidays": holidays.__version__, "Babel": importlib.metadata.version("Babel"),
-              "python-dateutil": importlib.metadata.version("python-dateutil"), "six": importlib.metadata.version("six")}
+              "python-dateutil": importlib.metadata.version("python-dateutil"), "tzdata": importlib.metadata.version("tzdata")}
     manifest = {"schemaVersion": 1, "source": "https://github.com/vacanza/holidays", "sourceVersions": source,
                 "firstYear": first, "lastYear": last, "countries": countries, "overridesHash": digest(encoded(overrides)),
                 "generatorHash": digest(Path(__file__).read_bytes()),
@@ -153,7 +153,7 @@ def generate(target, year):
     for package in source:
         distribution = importlib.metadata.distribution(package)
         for file in distribution.files:
-            if file.name in ("LICENSE", "LICENSE.txt", "LICENSE.unicode"):
+            if file.name in ("LICENSE", "LICENSE.txt", "LICENSE.unicode", "LICENSE_APACHE"):
                 licenses.append(f"{package}: {file.name}\n\n{distribution.locate_file(file).read_text()}")
     (target / "LICENSES.txt").write_text("\n\n".join(licenses))
     (target / "_headers").write_text("/v1/manifest.json\n  Cache-Control: public, max-age=300, must-revalidate\n/v1/countries/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  Access-Control-Allow-Origin: *\n  X-Content-Type-Options: nosniff\n")
