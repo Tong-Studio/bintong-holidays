@@ -1,4 +1,4 @@
 holidays==0.110
-Babel==2.18.0
+Babel==2.19.0
 python-dateutil==4.0.0
 tzdata==2026.6
